@@ -46,6 +46,7 @@
 		07963F94253D8D2F002E4CD5 /* UICollectionView+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07963F93253D8D2F002E4CD5 /* UICollectionView+Extensions.swift */; };
 		A10000012F00000100000001 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = A10000032F00000100000001 /* Alamofire */; };
 		A10000022F00000100000001 /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = A10000042F00000100000001 /* SDWebImage */; };
+		A10000102F00000100000001 /* RecipeDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000112F00000100000001 /* RecipeDetailViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -143,6 +144,7 @@
 		07963F7C253D84B4002E4CD5 /* UIColor+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor+Extensions.swift"; sourceTree = "<group>"; };
 		07963F8F253D86E6002E4CD5 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		07963F93253D8D2F002E4CD5 /* UICollectionView+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UICollectionView+Extensions.swift"; sourceTree = "<group>"; };
+		A10000112F00000100000001 /* RecipeDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDetailViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -258,6 +260,7 @@
 				07963F46253CAB40002E4CD5 /* RecipeListViewController.swift */,
 				074E16AB253723D100DA8B41 /* RecipeCollectionViewController.swift */,
 				07963F4E253CABF9002E4CD5 /* HomeViewController.swift */,
+				A10000112F00000100000001 /* RecipeDetailViewController.swift */,
 			);
 			path = Controller;
 			sourceTree = "<group>";
@@ -504,6 +507,7 @@
 				074E16442535F1B300DA8B41 /* RecipeApp.xcdatamodeld in Sources */,
 				07963F7D253D84B4002E4CD5 /* UIColor+Extensions.swift in Sources */,
 				07963F69253D6C69002E4CD5 /* NSLayoutConstraint.swift in Sources */,
+				A10000102F00000100000001 /* RecipeDetailViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

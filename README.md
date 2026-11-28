@@ -24,8 +24,9 @@ The app separates navigation flows, UI presentation, networking, and image loadi
 | --- | --- | --- |
 | `AppDelegate` / `SceneDelegate` | Lifecycle | Bootstraps the window scene (`UIWindow(windowScene:)`) and starts `AppFlowController`. |
 | `AppFlowController` | Flow / Coordinator | Root container view controller that starts `RecipeFlowController`. |
-| `RecipeFlowController` | Flow / Coordinator | `UINavigationController` subclass managing navigation from `HomeViewController` to future detail flows. |
+| `RecipeFlowController` | Flow / Coordinator | `UINavigationController` subclass managing navigation from `HomeViewController` to `RecipeDetailViewController`. |
 | `HomeViewController` | Controller | Primary screen displaying recipes via `RecipeListViewController` with pull-to-refresh (`UIRefreshControl`) and search (`SearchComponent`). |
+| `RecipeDetailViewController` | Controller | Scrollable detail screen displaying a selected recipe's hero photo, cuisine/timing badges, ingredients list, and numbered preparation instructions. |
 | `RecipeListViewController` | Controller | Displays recipes in a `UICollectionView` backed by `Adapter<Recipe, RecipeCell>` and an `EmptyView` overlay when empty. |
 | `RecipeCollectionViewController` | Controller | Alternative two-column `UICollectionViewController` composed with `RecipeViewModel` via `RecipeUIComposer`. |
 | `RecipeViewModel` | ViewModel | `@MainActor` view model coordinating recipe loading through `RecipeLoader` and notifying observers on the main thread. |
@@ -78,6 +79,7 @@ RecipeApp-iOS/
 │   │   ├── AppFlowViewController.swift
 │   │   ├── HomeViewController.swift
 │   │   ├── RecipeCollectionViewController.swift
+│   │   ├── RecipeDetailViewController.swift
 │   │   ├── RecipeFlowController.swift
 │   │   └── RecipeListViewController.swift
 │   ├── Network/

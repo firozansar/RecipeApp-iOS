@@ -11,18 +11,23 @@ import RecipeAPI
 /// Navigation flow controller that coordinates the recipe list and detail screens.
 final class RecipeFlowController: UINavigationController {
     private let recipeLoader: RecipeLoader
+    private let imageLoader: RecipeImageLoader
 
-    /// Creates a recipe flow controller with an optional custom `RecipeLoader`.
+    /// Creates a recipe flow controller with optional custom loaders.
     ///
-    /// - Parameter recipeLoader: The loader injected into ``HomeViewController``. Defaults to a
-    ///   `RemoteRecipeLoader` configured with ``Constant/endpoint`` and ``AFHTTPClient``.
+    /// - Parameters:
+    ///   - recipeLoader: The loader injected into ``HomeViewController``. Defaults to a
+    ///     `RemoteRecipeLoader` configured with ``Constant/endpoint`` and ``AFHTTPClient``.
+    ///   - imageLoader: The image loader injected into list and detail screens. Defaults to ``RemoteRecipeImageLoader``.
     init(
         recipeLoader: RecipeLoader = RemoteRecipeLoader(
             url: URL(safeString: Constant.endpoint),
             client: AFHTTPClient()
-        )
+        ),
+        imageLoader: RecipeImageLoader = RemoteRecipeImageLoader()
     ) {
         self.recipeLoader = recipeLoader
+        self.imageLoader = imageLoader
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -33,7 +38,7 @@ final class RecipeFlowController: UINavigationController {
 
     /// Initializes the flow by installing ``HomeViewController`` as the navigation root.
     func start() {
-        let controller = HomeViewController(recipeLoader: recipeLoader)
+        let controller = HomeViewController(recipeLoader: recipeLoader, imageLoader: imageLoader)
         controller.select = { [weak self] recipe in
             self?.startDetail(recipe: recipe)
         }
@@ -41,7 +46,7 @@ final class RecipeFlowController: UINavigationController {
     }
 
     private func startDetail(recipe: Recipe) {
-        // Placeholder hook for presenting a recipe detail screen when implemented.
-        _ = recipe
+        let detailController = RecipeDetailViewController(recipe: recipe, imageLoader: imageLoader)
+        pushViewController(detailController, animated: true)
     }
 }

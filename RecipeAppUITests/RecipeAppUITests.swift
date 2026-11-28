@@ -22,6 +22,19 @@ final class RecipeAppUITests: XCTestCase {
     }
 
     @MainActor
+    func testSelectingRecipeOpensDetailView() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let firstCell = app.collectionViews.cells.firstMatch
+        XCTAssertTrue(firstCell.waitForExistence(timeout: 10))
+        firstCell.tap()
+
+        XCTAssertTrue(app.staticTexts["Ingredients"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Instructions"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         measure(metrics: [XCTApplicationLaunchMetric()]) {
             XCUIApplication().launch()

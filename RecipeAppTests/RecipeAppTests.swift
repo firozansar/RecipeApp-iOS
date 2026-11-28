@@ -113,6 +113,71 @@ final class RecipeAppTests: XCTestCase {
         XCTAssertTrue(sut.viewControllers.first is HomeViewController)
     }
 
+    func test_recipeFlowController_selectingRecipe_pushesRecipeDetailViewController() throws {
+        let recipe = makeRecipe(name: "Classic Margherita Pizza")
+        let loader = RecipeLoaderStub(result: .success([recipe]))
+        let imageLoader = RecipeImageLoaderSpy()
+        let sut = RecipeFlowController(recipeLoader: loader, imageLoader: imageLoader)
+
+        sut.start()
+        let home = try XCTUnwrap(sut.viewControllers.first as? HomeViewController)
+        home.select?(recipe)
+
+        XCTAssertEqual(sut.viewControllers.count, 2)
+        let detail = try XCTUnwrap(sut.topViewController as? RecipeDetailViewController)
+        XCTAssertEqual(detail.recipe, recipe)
+    }
+
+    // MARK: - RecipeDetailViewController Tests
+
+    func test_recipeDetailViewController_viewDidLoad_displaysRecipeContentAndLoadsImage() {
+        let imageURL = "https://cdn.dummyjson.com/recipe-images/1.webp"
+        let recipe = Recipe(
+            name: "Classic Margherita Pizza",
+            ingredients: [
+                Ingredient(quantity: "", name: "Pizza dough", type: "Italian"),
+                Ingredient(quantity: "1 cup", name: "Tomato sauce", type: "Italian")
+            ],
+            steps: ["Preheat oven.", "Bake for 12 minutes."],
+            timers: [20, 15],
+            imageURL: imageURL,
+            originalURL: "https://dummyjson.com/recipes/1"
+        )
+        let imageLoader = RecipeImageLoaderSpy()
+        let sut = RecipeDetailViewController(recipe: recipe, imageLoader: imageLoader)
+
+        sut.loadViewIfNeeded()
+
+        XCTAssertEqual(sut.title, "Classic Margherita Pizza")
+        XCTAssertEqual(sut.titleLabel.text, "Classic Margherita Pizza")
+        XCTAssertEqual(imageLoader.loadedURLs, [URL(string: imageURL)!])
+        XCTAssertEqual(sut.metadataStackView.arrangedSubviews.count, 4) // Cuisine, Prep, Cook + spacer
+        XCTAssertEqual(sut.ingredientsStackView.arrangedSubviews.count, 2)
+        XCTAssertEqual(sut.stepsStackView.arrangedSubviews.count, 2)
+    }
+
+    func test_recipeDetailViewController_handlesEmptySectionsAndEmptyImageURL() {
+        let recipe = Recipe(
+            name: "Minimal Dish",
+            ingredients: [],
+            steps: [],
+            timers: [],
+            imageURL: "",
+            originalURL: ""
+        )
+        let imageLoader = RecipeImageLoaderSpy()
+        let sut = RecipeDetailViewController(recipe: recipe, imageLoader: imageLoader)
+
+        sut.loadViewIfNeeded()
+
+        XCTAssertEqual(sut.titleLabel.text, "Minimal Dish")
+        XCTAssertTrue(imageLoader.loadedURLs.isEmpty)
+        XCTAssertTrue(sut.metadataStackView.arrangedSubviews.isEmpty)
+        XCTAssertTrue(sut.ingredientsStackView.arrangedSubviews.isEmpty)
+        XCTAssertTrue(sut.stepsStackView.arrangedSubviews.isEmpty)
+        XCTAssertEqual(sut.contentStackView.arrangedSubviews.count, 2) // Hero image + title
+    }
+
     // MARK: - RecipeUIComposer Tests
 
     func test_recipeUIComposer_collectionComposedWith_loadsRecipesIntoCollectionView() {
