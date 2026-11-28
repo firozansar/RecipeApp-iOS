@@ -9,8 +9,8 @@ import UIKit
 
 /// Application-wide constants for networking, asset names, colors, and user-facing strings.
 public struct Constant {
-    /// Default remote JSON endpoint serving the sample recipe catalog.
-    public static let endpoint = "http://mobile.asosservices.com/sampleapifortest/recipes.json"
+    /// Default remote JSON endpoint serving recipes from the free DummyJSON Recipes API.
+    public static let endpoint = "https://dummyjson.com/recipes?limit=50"
 
     /// Asset catalog name for the default recipe placeholder image.
     public static let placeholderImageName = "placeholder"

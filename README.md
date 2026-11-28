@@ -58,7 +58,7 @@ Open `RecipeApp.xcodeproj` directly (no CocoaPods workspace is required). Xcode 
 
 Select the **RecipeApp** scheme and an iOS 27.2 Simulator (for example, **iPhone 18 Pro**), then press **Cmd + R** to build and run.
 
-> **Note on App Transport Security:** The sample recipe endpoint in `Constant.endpoint` (`http://mobile.asosservices.com/sampleapifortest/recipes.json`) uses plain HTTP, so `Info.plist` enables `NSAllowsArbitraryLoads`. Switch to HTTPS before shipping to production.
+> **Recipe Data Source:** Recipes are fetched over HTTPS from the free, keyless [DummyJSON Recipes API](https://dummyjson.com/docs/recipes) (`Constant.endpoint` = `https://dummyjson.com/recipes?limit=50`) and mapped into `RecipeAPI.Recipe` models inside `AFHTTPClient`.
 
 ## Project Structure
 

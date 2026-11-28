@@ -100,6 +100,9 @@ class HomeViewController: UIViewController {
                 }
             case .failure:
                 guaranteeMainThread {
+                    if strongSelf.recipeListViewController.adapter.items.isEmpty {
+                        strongSelf.recipeListViewController.handle(recipes: [])
+                    }
                     strongSelf.refreshControl.endRefreshing()
                     strongSelf.onLoadFailure?()
                 }

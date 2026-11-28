@@ -187,6 +187,182 @@ final class RecipeAppTests: XCTestCase {
     func test_urlSafeString_constructsValidURL() {
         let url = URL(safeString: Constant.endpoint)
         XCTAssertEqual(url.absoluteString, Constant.endpoint)
+        XCTAssertEqual(url.scheme, "https")
+    }
+
+    // MARK: - DummyJSON Decoding & AFHTTPClient Tests
+
+    func test_dummyJSONRecipeResponse_decodesAndMapsAllFields() throws {
+        let json = """
+        {
+            "recipes": [
+                {
+                    "id": 1,
+                    "name": "Classic Margherita Pizza",
+                    "ingredients": ["Pizza dough", "Tomato sauce"],
+                    "instructions": ["Preheat the oven.", "Bake for 12 minutes."],
+                    "prepTimeMinutes": 20,
+                    "cookTimeMinutes": 15,
+                    "cuisine": "Italian",
+                    "image": "https://cdn.dummyjson.com/recipe-images/1.webp"
+                }
+            ],
+            "total": 50,
+            "skip": 0,
+            "limit": 1
+        }
+        """
+
+        let payload = try JSONDecoder().decode(DummyJSONRecipeResponse.self, from: Data(json.utf8))
+        let recipes = payload.recipeList
+
+        XCTAssertEqual(recipes.count, 1)
+        let recipe = try XCTUnwrap(recipes.first)
+        XCTAssertEqual(recipe.name, "Classic Margherita Pizza")
+        XCTAssertEqual(
+            recipe.ingredients,
+            [
+                Ingredient(quantity: "", name: "Pizza dough", type: "Italian"),
+                Ingredient(quantity: "", name: "Tomato sauce", type: "Italian")
+            ]
+        )
+        XCTAssertEqual(recipe.steps, ["Preheat the oven.", "Bake for 12 minutes."])
+        XCTAssertEqual(recipe.timers, [20, 15])
+        XCTAssertEqual(recipe.imageURL, "https://cdn.dummyjson.com/recipe-images/1.webp")
+        XCTAssertEqual(recipe.originalURL, "https://dummyjson.com/recipes/1")
+    }
+
+    func test_dummyJSONRecipeResponse_handlesMissingOptionalFieldsAndEmptyList() throws {
+        let json = """
+        {
+            "recipes": [
+                {
+                    "id": 42,
+                    "name": "Simple Toast",
+                    "ingredients": ["Bread"],
+                    "instructions": ["Toast bread."],
+                    "image": "https://cdn.dummyjson.com/recipe-images/42.webp"
+                }
+            ]
+        }
+        """
+
+        let payload = try JSONDecoder().decode(DummyJSONRecipeResponse.self, from: Data(json.utf8))
+        let recipe = try XCTUnwrap(payload.recipeList.first)
+
+        XCTAssertEqual(recipe.ingredients, [Ingredient(quantity: "", name: "Bread", type: "")])
+        XCTAssertTrue(recipe.timers.isEmpty)
+        XCTAssertEqual(recipe.originalURL, "https://dummyjson.com/recipes/42")
+
+        let emptyPayload = try JSONDecoder().decode(DummyJSONRecipeResponse.self, from: Data(#"{"recipes":[]}"#.utf8))
+        XCTAssertTrue(emptyPayload.recipeList.isEmpty)
+    }
+
+    func test_afHTTPClient_get_deliversMappedRecipesOnValidResponse() {
+        let url = URL(string: "https://dummyjson.com/recipes")!
+        let json = """
+        {
+            "recipes": [
+                {
+                    "id": 7,
+                    "name": "Thai Green Curry",
+                    "ingredients": ["Green curry paste", "Coconut milk"],
+                    "instructions": ["Simmer curry paste with coconut milk."],
+                    "prepTimeMinutes": 15,
+                    "cookTimeMinutes": 25,
+                    "cuisine": "Thai",
+                    "image": "https://cdn.dummyjson.com/recipe-images/7.webp"
+                }
+            ]
+        }
+        """
+
+        let client = makeHTTPClient { request in
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: ["Content-Type": "application/json"]
+            )!
+            return (response, Data(json.utf8))
+        }
+
+        let expectation = expectation(description: "AFHTTPClient decodes recipes")
+        var capturedResult: HTTPClient.Result?
+
+        client.get(from: url) { result in
+            capturedResult = result
+            expectation.fulfill()
+        }
+
+        waitForExpectations(timeout: 2.0)
+
+        switch capturedResult {
+        case let .success(recipes):
+            XCTAssertEqual(recipes.count, 1)
+            XCTAssertEqual(recipes.first?.name, "Thai Green Curry")
+            XCTAssertEqual(recipes.first?.imageURL, "https://cdn.dummyjson.com/recipe-images/7.webp")
+        default:
+            XCTFail("Expected success with decoded recipes, got \(String(describing: capturedResult))")
+        }
+    }
+
+    func test_afHTTPClient_get_deliversFailureOnHTTPErrorStatus() {
+        let url = URL(string: "https://dummyjson.com/recipes")!
+        let client = makeHTTPClient { request in
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 500,
+                httpVersion: nil,
+                headerFields: nil
+            )!
+            return (response, Data())
+        }
+
+        let expectation = expectation(description: "AFHTTPClient fails on HTTP 500")
+        var capturedResult: HTTPClient.Result?
+
+        client.get(from: url) { result in
+            capturedResult = result
+            expectation.fulfill()
+        }
+
+        waitForExpectations(timeout: 2.0)
+
+        if case .failure = capturedResult {
+            // Expected failure
+        } else {
+            XCTFail("Expected failure on HTTP 500, got \(String(describing: capturedResult))")
+        }
+    }
+
+    func test_afHTTPClient_get_deliversFailureOnMalformedJSON() {
+        let url = URL(string: "https://dummyjson.com/recipes")!
+        let client = makeHTTPClient { request in
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: ["Content-Type": "application/json"]
+            )!
+            return (response, Data("not valid json".utf8))
+        }
+
+        let expectation = expectation(description: "AFHTTPClient fails on malformed JSON")
+        var capturedResult: HTTPClient.Result?
+
+        client.get(from: url) { result in
+            capturedResult = result
+            expectation.fulfill()
+        }
+
+        waitForExpectations(timeout: 2.0)
+
+        if case .failure = capturedResult {
+            // Expected failure
+        } else {
+            XCTFail("Expected failure on malformed JSON, got \(String(describing: capturedResult))")
+        }
     }
 
     func test_debouncer_executesOnlyLastScheduledAction() {
@@ -259,4 +435,57 @@ final class RecipeAppTests: XCTestCase {
             loadedURLs.append(url)
         }
     }
+
+    private func makeHTTPClient(
+        handler: @escaping @Sendable (URLRequest) throws -> (HTTPURLResponse, Data)
+    ) -> AFHTTPClient {
+        StubURLProtocol.setHandler(handler)
+        addTeardownBlock {
+            StubURLProtocol.setHandler(nil)
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [StubURLProtocol.self]
+        return AFHTTPClient(configuration: configuration)
+    }
+}
+
+private final class StubURLProtocol: URLProtocol {
+    private static let lock = NSLock()
+    private nonisolated(unsafe) static var requestHandler: (@Sendable (URLRequest) throws -> (HTTPURLResponse, Data))?
+
+    static func setHandler(_ handler: (@Sendable (URLRequest) throws -> (HTTPURLResponse, Data))?) {
+        lock.lock()
+        defer { lock.unlock() }
+        requestHandler = handler
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool {
+        true
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
+
+    override func startLoading() {
+        Self.lock.lock()
+        let handler = Self.requestHandler
+        Self.lock.unlock()
+
+        guard let handler else {
+            client?.urlProtocol(self, didFailWithError: URLError(.unknown))
+            return
+        }
+
+        do {
+            let (response, data) = try handler(request)
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+        } catch {
+            client?.urlProtocol(self, didFailWithError: error)
+        }
+    }
+
+    override func stopLoading() {}
 }
