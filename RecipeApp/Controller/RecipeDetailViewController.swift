@@ -12,22 +12,6 @@ import RecipeAPI
 /// ingredients list, and numbered preparation instructions.
 final class RecipeDetailViewController: UIViewController {
 
-    /// Decodable mirror of `RecipeAPI.Ingredient` used to read ingredient fields across module boundaries.
-    private struct DecodedIngredient: Decodable {
-        let quantity: String
-        let name: String
-        let type: String
-
-        var displayText: String {
-            let trimmedQuantity = quantity.trimmingCharacters(in: .whitespacesAndNewlines)
-            let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmedQuantity.isEmpty {
-                return trimmedName
-            }
-            return "\(trimmedQuantity) \(trimmedName)"
-        }
-    }
-
     /// The recipe displayed by this detail controller.
     let recipe: Recipe
 
@@ -151,16 +135,16 @@ final class RecipeDetailViewController: UIViewController {
             heroImageView.setImage(recipeImageLoader: imageLoader, url: url)
         }
 
-        let decodedIngredients = decodeIngredients(recipe.ingredients)
-        configureMetadata(ingredients: decodedIngredients, timers: recipe.timers)
+        let decodedIngredients = recipe.decodedIngredients
+        configureMetadata(cuisine: recipe.cuisineTitle, timers: recipe.timers)
         configureIngredientsSection(decodedIngredients)
         configureStepsSection(recipe.steps)
     }
 
-    private func configureMetadata(ingredients: [DecodedIngredient], timers: [Int]) {
+    private func configureMetadata(cuisine: String?, timers: [Int]) {
         var badges: [UIView] = []
 
-        if let cuisine = ingredients.first(where: { !$0.type.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })?.type {
+        if let cuisine {
             badges.append(makeBadge(text: cuisine, systemImage: "fork.knife"))
         }
 
@@ -182,7 +166,7 @@ final class RecipeDetailViewController: UIViewController {
         }
     }
 
-    private func configureIngredientsSection(_ ingredients: [DecodedIngredient]) {
+    private func configureIngredientsSection(_ ingredients: [RecipeIngredientInfo]) {
         guard !ingredients.isEmpty else { return }
 
         for ingredient in ingredients where !ingredient.displayText.isEmpty {
@@ -321,17 +305,6 @@ final class RecipeDetailViewController: UIViewController {
         row.spacing = 12
         row.alignment = .top
         return row
-    }
-
-    // MARK: - Helpers
-
-    private func decodeIngredients(_ ingredients: [Ingredient]) -> [DecodedIngredient] {
-        guard !ingredients.isEmpty,
-              let data = try? JSONEncoder().encode(ingredients),
-              let decoded = try? JSONDecoder().decode([DecodedIngredient].self, from: data) else {
-            return []
-        }
-        return decoded
     }
 }
 

@@ -64,6 +64,7 @@ class HomeViewController: UIViewController {
     // MARK: - Setup
 
     private func setup() {
+        navigationItem.largeTitleDisplayMode = .always
         recipeListViewController.adapter.select = { [weak self] recipe in
             self?.select?(recipe)
         }

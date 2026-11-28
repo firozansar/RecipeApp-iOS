@@ -92,6 +92,7 @@ final class RecipeAppTests: XCTestCase {
         sut.handle(recipes: [recipe])
 
         XCTAssertEqual(sut.adapter.items, [recipe])
+        XCTAssertEqual(sut.adapter.cellHeight, 264)
         XCTAssertEqual(sut.collectionView.numberOfItems(inSection: 0), 1)
 
         let cell = sut.adapter.collectionView(
@@ -100,7 +101,18 @@ final class RecipeAppTests: XCTestCase {
         ) as? RecipeCell
 
         XCTAssertEqual(cell?.label.text, "Green Curry")
+        XCTAssertEqual(cell?.cuisineBadgeLabel.text, "Liquid")
+        XCTAssertEqual(cell?.cuisineBadgeView.isHidden, false)
+        XCTAssertEqual(cell?.timeBadgeLabel.text, "10 min")
+        XCTAssertEqual(cell?.timeBadgeView.isHidden, false)
+        XCTAssertEqual(cell?.subtitleLabel.text, "1 ingredient · 1 step")
         XCTAssertEqual(imageLoader.loadedURLs, [URL(string: imageURL)!])
+
+        cell?.prepareForReuse()
+        XCTAssertNil(cell?.label.text)
+        XCTAssertNil(cell?.subtitleLabel.text)
+        XCTAssertEqual(cell?.cuisineBadgeView.isHidden, true)
+        XCTAssertEqual(cell?.timeBadgeView.isHidden, true)
     }
 
     func test_recipeFlowController_start_setsHomeViewControllerAsRoot() {

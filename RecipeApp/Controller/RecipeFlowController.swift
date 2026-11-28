@@ -29,6 +29,7 @@ final class RecipeFlowController: UINavigationController {
         self.recipeLoader = recipeLoader
         self.imageLoader = imageLoader
         super.init(nibName: nil, bundle: nil)
+        navigationBar.prefersLargeTitles = true
     }
 
     @available(*, unavailable)

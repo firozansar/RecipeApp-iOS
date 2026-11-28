@@ -46,19 +46,23 @@ class RecipeListViewController: UIViewController {
         view.backgroundColor = .systemBackground
 
         let layout = UICollectionViewFlowLayout()
+        layout.minimumLineSpacing = 16
+        layout.sectionInset = UIEdgeInsets(top: 12, left: 0, bottom: 24, right: 0)
+
+        adapter.cellHeight = 264
+
         collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.dataSource = adapter
         collectionView.delegate = adapter
         collectionView.register(cellType: RecipeCell.self)
         collectionView.backgroundColor = Color.background
-        collectionView.contentInset.top = 8
         collectionView.alwaysBounceVertical = true
 
         adapter.configure = { [weak self] recipe, cell in
+            cell.configure(with: recipe)
             if let imageLoader = self?.imageLoader, let url = URL(string: recipe.imageURL) {
                 cell.imageView.setImage(recipeImageLoader: imageLoader, url: url)
             }
-            cell.label.text = recipe.name
         }
 
         view.addSubview(collectionView)
