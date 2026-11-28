@@ -7,8 +7,15 @@
 
 import UIKit
 
-/// App color
+/// Semantic color palette used across RecipeApp views.
 struct Color {
-  static let background = UIColor(hex: "#ecf0f1")
-  static let main = UIColor(hex: "#9E6BE0")
+    /// Adaptive collection background color that responds to Light and Dark Mode.
+    static let background = UIColor { traitCollection in
+        traitCollection.userInterfaceStyle == .dark
+            ? .systemGroupedBackground
+            : UIColor(hex: "#ecf0f1")
+    }
+
+    /// Primary brand accent color.
+    static let main = UIColor(hex: "#9E6BE0")
 }

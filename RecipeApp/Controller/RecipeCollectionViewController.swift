@@ -8,111 +8,88 @@
 import UIKit
 import RecipeAPI
 
-
+/// Two-column collection view controller driven by ``RecipeViewModel`` and ``RecipeImageLoader``.
 class RecipeCollectionViewController: UICollectionViewController {
 
     private var viewModel: RecipeViewModel?
     private var imageLoader: RecipeImageLoader?
-    private var recipeList = RecipeList()
     private let reuseIdentifier = "RecipeViewCell"
 
-    
+    /// Creates a collection view controller bound to a view model and image loader.
+    ///
+    /// - Parameters:
+    ///   - viewModel: The view model responsible for loading and storing recipes.
+    ///   - imageLoader: The image loader used to populate recipe thumbnails.
     public convenience init(viewModel: RecipeViewModel, imageLoader: RecipeImageLoader) {
-        self.init()
+        self.init(collectionViewLayout: UICollectionViewFlowLayout())
         self.viewModel = viewModel
         self.imageLoader = imageLoader
     }
-    
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        let layout = UICollectionViewFlowLayout()
-        collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        // Register cell classes
-        collectionView.register(UICollectionViewCell.self, forCellWithReuseIdentifier: reuseIdentifier)
+        collectionView.register(RecipeViewCell.self, forCellWithReuseIdentifier: reuseIdentifier)
+        collectionView.backgroundColor = .clear
+        collectionView.contentInset = UIEdgeInsets(top: 23, left: 16, bottom: 10, right: 16)
 
-        viewModel?.loadRecipes()
         viewModel?.onLoadSuccess = strongify(weak: collectionView) { strongCollectionView in
-            strongCollectionView.reloadData()
+            guaranteeMainThread {
+                strongCollectionView.reloadData()
+            }
         }
         viewModel?.onLoadFailure = strongify(weak: self) { strongSelf in
             guaranteeMainThread {
-                strongSelf.showBasicAlert(title: Constant.Text.alertTitle, message: Constant.Text.alertMessage)
+                strongSelf.showBasicAlert(
+                    title: Constant.Text.alertTitle,
+                    message: Constant.Text.alertMessage
+                )
             }
         }
-        
-        collectionView?.backgroundColor = .clear
-        collectionView?.contentInset = UIEdgeInsets(top: 23, left: 16, bottom: 10, right: 16)
-        
+        viewModel?.loadRecipes()
     }
 
-    /*
-    // MARK: - Navigation
-
-    // In a storyboard-based application, you will often want to do a little preparation before navigation
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using [segue destinationViewController].
-        // Pass the selected object to the new view controller.
-    }
-    */
-
-    // MARK: UICollectionViewDataSource
+    // MARK: - UICollectionViewDataSource
 
     override func numberOfSections(in collectionView: UICollectionView) -> Int {
-        // #warning Incomplete implementation, return the number of sections
-        return 1
+        1
     }
-
-
-    // MARK: UICollectionViewDelegate
-
-    /*
-    // Uncomment this method to specify if the specified item should be highlighted during tracking
-    override func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        return true
-    }
-    */
-
-    /*
-    // Uncomment this method to specify if the specified item should be selected
-    override func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
-        return true
-    }
-    */
-
-    /*
-    // Uncomment these methods to specify if an action menu should be displayed for the specified item, and react to actions performed on the item
-    override func collectionView(_ collectionView: UICollectionView, shouldShowMenuForItemAt indexPath: IndexPath) -> Bool {
-        return false
-    }
-
-    override func collectionView(_ collectionView: UICollectionView, canPerformAction action: Selector, forItemAt indexPath: IndexPath, withSender sender: Any?) -> Bool {
-        return false
-    }
-
-    override func collectionView(_ collectionView: UICollectionView, performAction action: Selector, forItemAt indexPath: IndexPath, withSender sender: Any?) {
-    
-    }
-    */
-
 }
 
-extension RecipeCollectionViewController : UICollectionViewDelegateFlowLayout {
-    override func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        // #warning Incomplete implementation, return the number of items
-        return recipeList.count
+extension RecipeCollectionViewController: UICollectionViewDelegateFlowLayout {
+    override func collectionView(
+        _ collectionView: UICollectionView,
+        numberOfItemsInSection section: Int
+    ) -> Int {
+        viewModel?.recipeList.count ?? 0
     }
 
-    override func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: reuseIdentifier, for: indexPath) as! RecipeViewCell
-        cell.recipe = recipeList[indexPath.item]
+    override func collectionView(
+        _ collectionView: UICollectionView,
+        cellForItemAt indexPath: IndexPath
+    ) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: reuseIdentifier,
+            for: indexPath
+        ) as! RecipeViewCell
+
+        if let recipe = viewModel?.recipeList[indexPath.item] {
+            cell.recipe = recipe
+            if let imageView = cell.RecipeImage,
+               let imageLoader,
+               let url = URL(string: recipe.imageURL) {
+                imageLoader.loadImage(from: url, into: imageView)
+            }
+        }
         return cell
     }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-      let itemSize = (collectionView.frame.width - (collectionView.contentInset.left + collectionView.contentInset.right + 10)) / 2
-      return CGSize(width: itemSize, height: itemSize)
-    }
-  }
 
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        let itemSize = (collectionView.frame.width - (collectionView.contentInset.left + collectionView.contentInset.right + 10)) / 2
+        return CGSize(width: max(itemSize, 0), height: max(itemSize, 0))
+    }
+}

@@ -8,77 +8,102 @@
 import UIKit
 import RecipeAPI
 
+/// Primary screen displaying the fetched recipe catalog with pull-to-refresh and search integration.
 class HomeViewController: UIViewController {
-    
+
+    /// Closure signature invoked when a data load succeeds or fails.
     typealias Observer = (() -> Void)
+
+    /// Called on the main actor after recipes load successfully.
     var onLoadSuccess: Observer?
+
+    /// Called on the main actor if recipe loading fails.
     var onLoadFailure: Observer?
-    /// When a recipe get select
+
+    /// Called when the user selects a recipe from the list or search results.
     var select: ((Recipe) -> Void)?
 
-    private var refreshControl = UIRefreshControl()
-    private let recipeLoader: RemoteRecipeLoader
+    private let refreshControl = UIRefreshControl()
+    private let recipeLoader: RecipeLoader
     private let searchComponent: SearchComponent
-    private let recipeListViewController = RecipeListViewController()
+    private let recipeListViewController: RecipeListViewController
 
     // MARK: - Init
 
-    required init(recipeLoader: RemoteRecipeLoader) {
-      self.recipeLoader = recipeLoader
-      self.searchComponent = SearchComponent(recipeLoader: recipeLoader)
-      super.init(nibName: nil, bundle: nil)
-      self.title = "Recipes"
+    /// Creates a home view controller backed by the provided `RecipeLoader`.
+    ///
+    /// - Parameters:
+    ///   - recipeLoader: The loader used to fetch recipes from the API.
+    ///   - imageLoader: The loader used to fetch recipe images. Defaults to ``RemoteRecipeImageLoader``.
+    required init(
+        recipeLoader: RecipeLoader,
+        imageLoader: RecipeImageLoader = RemoteRecipeImageLoader()
+    ) {
+        self.recipeLoader = recipeLoader
+        self.recipeListViewController = RecipeListViewController(imageLoader: imageLoader)
+        self.searchComponent = SearchComponent(recipeLoader: recipeLoader)
+        super.init(nibName: nil, bundle: nil)
+        self.title = "Recipes"
     }
 
+    @available(*, unavailable)
     required init?(coder aDecoder: NSCoder) {
-      fatalError()
+        fatalError("init(coder:) has not been implemented")
     }
 
-    // MARK: - View life Cycle
+    // MARK: - View Life Cycle
 
     override func viewDidLoad() {
-      super.viewDidLoad()
+        super.viewDidLoad()
 
-      setup()
-      setupSearch()
-      loadData()
+        setup()
+        setupSearch()
+        loadData()
     }
 
     // MARK: - Setup
 
     private func setup() {
-      recipeListViewController.adapter.select = select
-      add(childViewController: recipeListViewController)
-      recipeListViewController.collectionView.addSubview(refreshControl)
-      refreshControl.addTarget(self, action: #selector(refresh), for: .valueChanged)
+        recipeListViewController.adapter.select = { [weak self] recipe in
+            self?.select?(recipe)
+        }
+        add(childViewController: recipeListViewController)
+        recipeListViewController.collectionView.refreshControl = refreshControl
+        refreshControl.addTarget(self, action: #selector(refresh), for: .valueChanged)
     }
 
     private func setupSearch() {
-      searchComponent.add(to: self)
-      searchComponent.recipeListViewController.adapter.select = select
+        searchComponent.add(to: self)
+        searchComponent.recipeListViewController.adapter.select = { [weak self] recipe in
+            self?.select?(recipe)
+        }
     }
 
     // MARK: - Action
 
     @objc private func refresh() {
-      loadData()
+        loadData()
     }
 
     // MARK: - Data
 
-    private func loadData() {
-      refreshControl.beginRefreshing()
-        self.recipeLoader.load(completion: strongify(weak: self, closure: { strongSelf, result in
+    /// Requests the latest recipes from `recipeLoader` and updates the list UI.
+    func loadData() {
+        refreshControl.beginRefreshing()
+        recipeLoader.load(completion: strongify(weak: self, closure: { strongSelf, result in
             switch result {
             case let .success(recipes):
-                self.recipeListViewController.handle(recipes: recipes)
-                self.refreshControl.endRefreshing()
-                strongSelf.onLoadSuccess?()
+                guaranteeMainThread {
+                    strongSelf.recipeListViewController.handle(recipes: recipes)
+                    strongSelf.refreshControl.endRefreshing()
+                    strongSelf.onLoadSuccess?()
+                }
             case .failure:
-                self.refreshControl.endRefreshing()
-                strongSelf.onLoadFailure?()
+                guaranteeMainThread {
+                    strongSelf.refreshControl.endRefreshing()
+                    strongSelf.onLoadFailure?()
+                }
             }
         }))
     }
-
 }

@@ -8,33 +8,25 @@
 import UIKit
 import RecipeAPI
 
+/// Storyboard-backed collection view cell used by ``RecipeCollectionViewController``.
 class RecipeViewCell: UICollectionViewCell {
-    
-    
-//    @IBOutlet weak var containerView: UIView!
-//
-//    @IBOutlet weak var imageView: UIImageView!
-//
-//    @IBOutlet weak var captionLabel: UILabel!
-    
-    
+
+    /// Image view displaying the recipe photo.
     @IBOutlet weak var RecipeImage: UIImageView!
-    
+
+    /// Label displaying the recipe title.
     @IBOutlet weak var RecipeLabel: UILabel!
-    
+
     override func awakeFromNib() {
-      super.awakeFromNib()
-      //containerView.layer.cornerRadius = 6
-      //containerView.layer.masksToBounds = true
+        super.awakeFromNib()
     }
-    
+
+    /// The recipe model currently bound to the cell.
     var recipe: Recipe? {
-      didSet {
-        if let recipe = recipe {
-//            imageView.image = UIImage(recipe.imageURL)
-            RecipeLabel.text = recipe.name
+        didSet {
+            if let recipe {
+                RecipeLabel?.text = recipe.name
+            }
         }
-      }
     }
-    
 }

@@ -7,61 +7,68 @@
 
 import UIKit
 
+/// Collection view cell rendering a recipe thumbnail alongside its title.
 final class RecipeCell: UICollectionViewCell {
-  private(set) lazy var containerView: UIView = {
-    let view = UIView()
-    view.clipsToBounds = true
-    view.layer.cornerRadius = 5
-    //view.backgroundColor = Color.main.withAlphaComponent(0.4)
+    /// Rounded container holding the thumbnail image and title label.
+    private(set) lazy var containerView: UIView = {
+        let view = UIView()
+        view.clipsToBounds = true
+        view.layer.cornerRadius = 5
+        return view
+    }()
 
-    return view
-  }()
+    /// Square image view displaying the recipe thumbnail.
+    private(set) lazy var imageView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        return imageView
+    }()
 
-  private(set) lazy var imageView: UIImageView = {
-    let imageView = UIImageView()
-    imageView.contentMode = .scaleAspectFill
-    imageView.clipsToBounds = true
+    /// Multi-line label displaying the recipe name.
+    private(set) lazy var label: UILabel = {
+        let label = UILabel()
+        label.numberOfLines = 2
+        label.font = UIFont.preferredFont(forTextStyle: .headline)
+        return label
+    }()
 
-    return imageView
-  }()
+    override init(frame: CGRect) {
+        super.init(frame: frame)
 
-  private(set) lazy var label: UILabel = {
-    let label = UILabel()
-    label.numberOfLines = 2
-    label.font = UIFont.preferredFont(forTextStyle: .headline)
+        contentView.addSubview(containerView)
+        containerView.addSubview(imageView)
+        containerView.addSubview(label)
 
-    return label
-  }()
+        setupConstraints()
+    }
 
-  override init(frame: CGRect) {
-    super.init(frame: frame)
+    @available(*, unavailable)
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
-    addSubview(containerView)
-    containerView.addSubview(imageView)
-    containerView.addSubview(label)
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        imageView.image = nil
+        label.text = nil
+    }
 
-    setupConstraints()
-  }
+    private func setupConstraints() {
+        NSLayoutConstraint.activateAutoLayout([
+            containerView.leftAnchor.constraint(equalTo: contentView.leftAnchor, constant: 8),
+            containerView.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -8),
+            containerView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 1),
+            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -1),
 
-  required init?(coder aDecoder: NSCoder) {
-    fatalError()
-  }
+            imageView.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 4),
+            imageView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 4),
+            imageView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -4),
+            imageView.widthAnchor.constraint(equalTo: imageView.heightAnchor, multiplier: 1),
 
-  private func setupConstraints() {
-    NSLayoutConstraint.activate([
-      containerView.leftAnchor.constraint(equalTo: leftAnchor, constant: 8),
-      containerView.rightAnchor.constraint(equalTo: rightAnchor, constant: -8),
-      containerView.topAnchor.constraint(equalTo: topAnchor, constant: 1),
-      containerView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
-
-      imageView.leftAnchor.constraint(equalTo: containerView.leftAnchor, constant: 4),
-      imageView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 4),
-      imageView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -4),
-      imageView.widthAnchor.constraint(equalTo: imageView.heightAnchor, multiplier: 1),
-
-      label.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-      label.leftAnchor.constraint(equalTo: imageView.rightAnchor, constant: 8),
-      label.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -8)
-    ])
-  }
+            label.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
+            label.leftAnchor.constraint(equalTo: imageView.rightAnchor, constant: 8),
+            label.rightAnchor.constraint(equalTo: containerView.rightAnchor, constant: -8)
+        ])
+    }
 }

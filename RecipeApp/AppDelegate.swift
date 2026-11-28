@@ -6,8 +6,9 @@
 //
 
 import UIKit
-import CoreData
 
-@UIApplicationMain
+/// The application delegate responsible for process-level lifecycle events.
+///
+/// Window and UI lifecycle management is handled by ``SceneDelegate``.
+@main
 class AppDelegate: UIResponder, UIApplicationDelegate {}
-

@@ -9,25 +9,28 @@ import UIKit
 
 extension UIView {
 
-  /// Convenient method to add a list of subviews
-  func addSubviews(_ views: [UIView]) {
-    views.forEach({
-      addSubview($0)
-    })
-  }
+    /// Adds multiple subviews to the receiver in array order.
+    ///
+    /// - Parameter views: The subviews to add.
+    func addSubviews(_ views: [UIView]) {
+        views.forEach {
+            addSubview($0)
+        }
+    }
 
-  /// Apply mask to round corners
-  func round(corners: UIRectCorner) {
-    let raddi = bounds.size.height / 2
-    let path = UIBezierPath(
-      roundedRect: bounds,
-      byRoundingCorners: corners,
-      cornerRadii: CGSize(width: raddi, height: raddi)
-    )
+    /// Applies a capsule-radius shape mask to the specified corners of the view.
+    ///
+    /// - Parameter corners: The corners to round.
+    func round(corners: UIRectCorner) {
+        let radius = bounds.size.height / 2
+        let path = UIBezierPath(
+            roundedRect: bounds,
+            byRoundingCorners: corners,
+            cornerRadii: CGSize(width: radius, height: radius)
+        )
 
-    let maskLayer = CAShapeLayer()
-
-    maskLayer.path = path.cgPath
-    layer.mask = maskLayer
-  }
+        let maskLayer = CAShapeLayer()
+        maskLayer.path = path.cgPath
+        layer.mask = maskLayer
+    }
 }

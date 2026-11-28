@@ -7,11 +7,15 @@
 
 import Foundation
 
-func guaranteeMainThread(_ work: @escaping () -> Void) {
+/// Executes `work` immediately if already on the main thread, or dispatches it asynchronously to the main queue.
+///
+/// - Parameter work: The closure to execute on the main thread.
+func guaranteeMainThread(_ work: @escaping @Sendable @MainActor () -> Void) {
     if Thread.isMainThread {
-        work()
+        MainActor.assumeIsolated(work)
     } else {
-        DispatchQueue.main.async(execute: work)
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated(work)
+        }
     }
 }
-

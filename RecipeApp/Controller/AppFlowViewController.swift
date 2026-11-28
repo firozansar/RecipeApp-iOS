@@ -7,14 +7,13 @@
 
 import UIKit
 
-
-/// Manage app flow
+/// Root container view controller that manages the top-level application flow.
 final class AppFlowController: UIViewController {
 
-  /// Start the flow
-  func start() {
-    let flowController = RecipeFlowController()
-    add(childViewController: flowController)
-    flowController.start()
-  }
+    /// Starts the primary recipe navigation flow and embeds it as a child view controller.
+    func start() {
+        let flowController = RecipeFlowController()
+        add(childViewController: flowController)
+        flowController.start()
+    }
 }
